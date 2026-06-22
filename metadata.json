@@ -1,0 +1,6 @@
+{
+  "name": "Senalink",
+  "description": "A production-ready business directory, advertising system, and repair services marketplace connecting customers with local businesses and professional repair providers.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

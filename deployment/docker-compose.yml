@@ -1,0 +1,61 @@
+version: "3.8"
+
+services:
+  # Python FastAPI Backend Services
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: zednet-api
+    restart: always
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=postgresql://zednet_user:ZambianGatewaySecureP%40ss2026@postgres:5432/zednet_db
+      - REDIS_URL=redis://redis:6379/0
+      - JWT_SECRET=384f93a8cde59ad102d8471b0ea101672bccf310f8bd0a56fe73e3bc
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - zednet-tier
+
+  # PostgreSQL DB Container
+  postgres:
+    image: postgres:15-alpine
+    container_name: zednet-postgres
+    restart: always
+    environment:
+      - POSTGRES_DB=zednet_db
+      - POSTGRES_USER=zednet_user
+      - POSTGRES_PASSWORD=ZambianGatewaySecureP@ss2026
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../backend/database.sql:/docker-entrypoint-initdb.d/database.sql
+    ports:
+      - "5432:5432"
+    networks:
+      - zednet-tier
+
+  # Redis for real-time mobile API caching and OTP TTL structures
+  redis:
+    image: redis:7-alpine
+    container_name: zednet-redis
+    restart: always
+    volumes:
+      - redisdata:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - zednet-tier
+
+volumes:
+  pgdata:
+    driver: local
+  redisdata:
+    driver: local
+
+networks:
+  zednet-tier:
+    driver: bridge
